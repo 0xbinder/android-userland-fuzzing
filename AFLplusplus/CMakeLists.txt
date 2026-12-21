@@ -65,9 +65,8 @@ set_target_properties(afl-fuzz PROPERTIES POSITION_INDEPENDENT_CODE ON)
 # frida_mode
 # ==========
 
-# Support -DFRIDA_VERSION=... or FRIDA_VERSION=... environment variable.
-# Default matches AFL++ 5.02c (GUM_DEVKIT_VERSION=17.9.3).
-# Use -DFRIDA_VERSION=17.24.3 for AFL++ 5.04a+, or -DFRIDA_VERSION=16.0.13 for AFL++ 4.06c.
+# Support -DFRIDA_VERSION=...
+
 if(NOT FRIDA_VERSION)
     if(DEFINED ENV{FRIDA_VERSION} AND NOT "$ENV{FRIDA_VERSION}" STREQUAL "")
         set(FRIDA_VERSION "$ENV{FRIDA_VERSION}" CACHE STRING "Frida version")
@@ -77,7 +76,6 @@ if(NOT FRIDA_VERSION)
 endif()
 message(STATUS "Frida version: ${FRIDA_VERSION}")
 
-# Map ANDROID_ABI to Frida devkit architecture name
 if(ANDROID_ABI STREQUAL "arm64-v8a")
     set(FRIDA_ARCH "arm64")
 elseif(ANDROID_ABI STREQUAL "armeabi-v7a")
@@ -117,7 +115,6 @@ if(NOT EXISTS "${FRIDA_DIR}/libfrida-gumjs.a")
     endif()
 endif()
 
-# Generates api.c from api.js using pure CMake (no bash/xxd/sed/GNU stat required)
 set(API_JS "${CMAKE_CURRENT_SOURCE_DIR}/frida_mode/src/js/api.js")
 set(API_C "${CMAKE_CURRENT_BINARY_DIR}/api.c")
 
@@ -133,9 +130,7 @@ file(WRITE "${API_C}"
     "unsigned int api_js_len = ${API_JS_LEN};\n"
 )
 
-# Generates afl-frida-trace.so library
 file(GLOB_RECURSE FRIDA_MODE_SRCS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/frida_mode/src/*.c")
-# Avoid duplicate api_js symbols if api.c was previously generated in-tree by make
 list(FILTER FRIDA_MODE_SRCS EXCLUDE REGEX ".*/api\\.c$")
 
 set(FRIDA_MAP "${CMAKE_CURRENT_SOURCE_DIR}/frida_mode/frida.map")
