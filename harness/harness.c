@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "jenv.h"
+#include "../jenv/include/jenv.h"
 
 #define BUFFER_SIZE 256
 
