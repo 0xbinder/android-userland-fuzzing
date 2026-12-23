@@ -15,7 +15,7 @@ extern jstring Java_com_binderlabs_MainActivity_processInput(
 static JavaCTX ctx;
 
 /* Fuzz loop */
-void fuzz_one_input(const uint8_t *buffer, size_t length) {
+void fuzz_cmd_input(const uint8_t *buffer, size_t length) {
     char tmp[BUFFER_SIZE + 1];
     if (length > BUFFER_SIZE) length = BUFFER_SIZE;
     memcpy(tmp, buffer, length);
@@ -39,6 +39,6 @@ int main(void) {
         return status;
     }
 
-    fuzz_one_input(buffer, (size_t)rlength);
+    fuzz_cmd_input(buffer, (size_t)rlength);
     return 0;
 }
